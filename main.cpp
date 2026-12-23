@@ -90,9 +90,9 @@ int main() {
 
   solve(0, ele, final_final, used, solutions);
 
-  cout << solutions << endl;
+  cout << solutions / 4 << endl;
   cout << "out of" << endl;
-  cout << "9! * 4^9 = " << 9ll * 8 * 7 * 6 * 5 * 4 * 3 * 2 * 1 * (1 << 18)
+  cout << "9! * 4^8 = " << 9ll * 8 * 7 * 6 * 5 * 4 * 3 * 2 * 1 * (1 << 16)
        << endl;
   cout << "P(solving it on the first try) = "
        << (double)solutions / (9ll * 8 * 7 * 6 * 5 * 4 * 3 * 2 * 1 * (1 << 18))
