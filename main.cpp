@@ -1,90 +1,101 @@
-#include <algorithm>
 #include <bits/stdc++.h>
 using namespace std;
 
 enum Colour {
-  Green,
-  Blue,
-  Yellow,
-  Orange,
-  Red,
-  Any,
+  G,
+  B,
+  Y,
+  O,
+  R,
+  A,
 };
+
+string colourNames[] = {"G", "B", "Y", "O", "R", "A"};
+
+ostream &operator<<(ostream &os, Colour c) { return os << colourNames[c]; }
 
 bool operator==(Colour a, Colour b) {
   int x = a;
   int y = b;
-  return x == y || x == Any || y == Any;
+  return x == y || x == A || y == A;
 }
 
 bool operator!=(Colour a, Colour b) { return !(a == b); }
 
-bool check(vector<vector<vector<Colour>>> ele) {
-  for (int i = 0; i < 3; i++) {
-    for (int j = 0; j < 3; j++) {
-      if (i > 0 && ele[i][j][0] != ele[i - 1][j][2])
-        return false;
-      if (j > 0 && ele[i][j][3] != ele[i][j - 1][1])
-        return false;
+bool check(const vector<vector<vector<Colour>>> &ele, int i, int j) {
+  if (i > 0 && ele[i][j][0] != ele[i - 1][j][2])
+    return false;
+  if (j > 0 && ele[i][j][3] != ele[i][j - 1][1])
+    return false;
+  return true;
+}
+
+void solve(int pos, const vector<vector<Colour>> &ele,
+           vector<vector<vector<Colour>>> &final_final, vector<int> &used,
+           int &cnt) {
+  if (pos == 9) {
+    cout << "0-iwpdkew[fwekf" << endl;
+    cnt++;
+    for (int i = 0; i < 3; i++) {
+      for (int j = 0; j < 3; j++) {
+        cout << "[";
+        for (int k = 0; k < 4; k++) {
+          cout << final_final[i][j][k];
+          if (k != 3)
+            cout << ", ";
+        }
+        cout << "]";
+        if (j != 2)
+          cout << ", ";
+      }
+      cout << endl;
+    }
+    return;
+  }
+
+  int i = pos / 3, j = pos % 3;
+  for (int idx = 0; idx < 9; idx++) {
+    if (used[idx])
+      continue;
+    for (int val = 0; val < 4; val++) {
+      for (int k = 0; k < 4; k++) {
+        final_final[i][j][k] = ele[idx][(k + val) % 4];
+      }
+
+      if (check(final_final, i, j)) {
+        used[idx] = 1;
+        solve(pos + 1, ele, final_final, used, cnt);
+        used[idx] = 0;
+      }
     }
   }
-  return true;
 }
 
 int main() {
   vector<vector<Colour>> ele;
-  ele.push_back({Green, Blue, Red, Blue});
-  ele.push_back({Orange, Yellow, Green, Blue});
-  ele.push_back({Yellow, Blue, Yellow, Orange});
-  ele.push_back({Yellow, Red, Orange, Blue});
-  ele.push_back({Green, Orange, Red, Yellow});
-  ele.push_back({Red, Green, Orange, Blue});
-  ele.push_back({Red, Yellow, Orange, Green});
-  ele.push_back({Orange, Blue, Yellow, Blue});
-  ele.push_back({Any, Any, Any, Any});
+  ele.push_back({G, B, R, B});
+  ele.push_back({O, Y, G, B});
+  ele.push_back({Y, B, Y, O});
+  ele.push_back({Y, R, O, B});
+  ele.push_back({G, O, R, Y});
+  ele.push_back({R, G, O, B});
+  ele.push_back({R, Y, O, G});
+  ele.push_back({O, B, Y, B});
+  ele.push_back({A, A, A, A});
 
-  sort(ele.begin(), ele.end());
+  vector<vector<vector<Colour>>> final_final(
+      3, vector<vector<Colour>>(3, vector<Colour>(4)));
+  vector<int> used(9, 0);
+  int solutions = 0;
 
-  for (bool next = true; next;
-       next = next_permutation(ele.begin(), ele.end())) {
-    for (int i = 0; i < (1 << 18); i++) {
-      // 2 bits per index (cuz 4 possible rotations)
-      vector<vector<Colour>> final;
-      for (int j = 0; j < 9; j++) {
-        int val = (i & ((1 << (2 * j)) | (1 << (2 * j + 1))));
-        val >>= 2 * j;
-        vector<Colour> t(4);
-        for (int k = 0; k < 4; k++) {
-          t[k] = ele[j][(k + val) % 4];
-        }
-        final.push_back(t);
-      }
+  solve(0, ele, final_final, used, solutions);
 
-      vector<vector<vector<Colour>>> final_final(3, vector<vector<Colour>>(3));
-
-      for (int i = 0; i < 9; i++) {
-        final_final[i / 3][i % 3] = final[i];
-      }
-
-      if (check(final_final)) {
-        cout << "Found a solution!" << endl;
-        for (int i = 0; i < 3; i++) {
-          for (int j = 0; j < 3; j++) {
-            cout << "[";
-            for (int k = 0; k < 4; k++) {
-              cout << final_final[i][j][k];
-              if (k != 3)
-                cout << ", ";
-            }
-            cout << "]";
-            if (j != 2)
-              cout << ", ";
-          }
-          cout << endl;
-        }
-      }
-    }
-  }
-
+  cout << solutions << endl;
+  cout << "out of" << endl;
+  cout << "9! * 4^9 = " << 9ll * 8 * 7 * 6 * 5 * 4 * 3 * 2 * 1 * (1 << 18)
+       << endl;
+  cout << "P(solving it on the first try) = "
+       << (double)solutions / (9ll * 8 * 7 * 6 * 5 * 4 * 3 * 2 * 1 * (1 << 18))
+       << endl;
   return 0;
 }
